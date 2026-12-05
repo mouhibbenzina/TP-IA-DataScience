@@ -1,0 +1,11 @@
+business understanding
+data understanding
+data preparation
+creation de modele 
+choix algo
+choix du modele
+evaulation
+deploiement
+evaluation & feedback
+
+interface contient 3 champs surface nbre_chambre, nb_sec 

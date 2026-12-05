@@ -1,0 +1,102 @@
+
+<style>
+.gantt-wrap { font-family: var(--font-sans); padding: 1rem 0; }
+.gantt-header { display: flex; margin-bottom: 6px; margin-left: 200px; }
+.gantt-week { font-size: 11px; color: var(--color-text-secondary); text-align: center; border-left: 0.5px solid var(--color-border-tertiary); flex: 1; min-width: 0; }
+.gantt-row { display: flex; align-items: center; margin-bottom: 5px; }
+.gantt-label { width: 200px; min-width: 200px; font-size: 12px; color: var(--color-text-secondary); padding-right: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gantt-label.cat { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-top: 8px; }
+.gantt-track { flex: 1; position: relative; height: 22px; display: flex; }
+.gantt-cell { flex: 1; border-left: 0.5px solid var(--color-border-tertiary); height: 100%; }
+.gantt-bar { position: absolute; height: 16px; top: 3px; border-radius: 4px; display: flex; align-items: center; padding: 0 6px; font-size: 10px; font-weight: 500; overflow: hidden; white-space: nowrap; }
+</style>
+<div class="gantt-wrap">
+<div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:12px">Planning Resto-Connect — 16 semaines</div>
+
+<div style="display:flex;margin-bottom:4px;margin-left:200px">
+<div style="flex:4;font-size:11px;color:var(--color-text-secondary);text-align:center;border:0.5px solid var(--color-border-tertiary);border-radius:3px;background:var(--color-background-info);color:var(--color-text-info);padding:2px 0">Phase 1 · Analyse (S1-S4)</div>
+<div style="flex:4;font-size:11px;color:var(--color-text-secondary);text-align:center;border:0.5px solid var(--color-border-tertiary);border-radius:3px;background:var(--color-background-success);color:var(--color-text-success);padding:2px 0;margin-left:2px">Phase 2 · Conception (S5-S8)</div>
+<div style="flex:4;font-size:11px;color:var(--color-text-secondary);text-align:center;border:0.5px solid var(--color-border-tertiary);border-radius:3px;background:var(--color-background-warning);color:var(--color-text-warning);padding:2px 0;margin-left:2px">Phase 3 · Dev (S9-S13)</div>
+<div style="flex:4;font-size:11px;color:var(--color-text-secondary);text-align:center;border:0.5px solid var(--color-border-tertiary);border-radius:3px;background:var(--color-background-danger);color:var(--color-text-danger);padding:2px 0;margin-left:2px">Phase 4 · Test & Livraison (S14-S16)</div>
+</div>
+
+<div class="gantt-header" id="weeks-header"></div>
+<div id="gantt-body"></div>
+
+<div style="margin-top:16px;display:flex;gap:16px;flex-wrap:wrap">
+<div style="display:flex;align-items:center;gap:6px"><div style="width:14px;height:10px;border-radius:3px;background:#185FA5"></div><span style="font-size:11px;color:var(--color-text-secondary)">Analyse & Cahier des charges</span></div>
+<div style="display:flex;align-items:center;gap:6px"><div style="width:14px;height:10px;border-radius:3px;background:#0F6E56"></div><span style="font-size:11px;color:var(--color-text-secondary)">Conception & Design</span></div>
+<div style="display:flex;align-items:center;gap:6px"><div style="width:14px;height:10px;border-radius:3px;background:#BA7517"></div><span style="font-size:11px;color:var(--color-text-secondary)">Développement</span></div>
+<div style="display:flex;align-items:center;gap:6px"><div style="width:14px;height:10px;border-radius:3px;background:#A32D2D"></div><span style="font-size:11px;color:var(--color-text-secondary)">Tests & Livraison</span></div>
+</div>
+</div>
+
+<script>
+const WEEKS = 16;
+const tasks = [
+  { cat: true, label: "ANALYSE & PLANIFICATION" },
+  { label: "Cahier des charges", start: 0, dur: 2, color: "#185FA5", text: "#E6F1FB" },
+  { label: "Analyse des besoins", start: 1, dur: 2, color: "#185FA5", text: "#E6F1FB" },
+  { label: "Diagrammes UML", start: 2, dur: 2, color: "#185FA5", text: "#E6F1FB" },
+  { label: "Modèle BDD (MCD/MLD)", start: 3, dur: 1, color: "#185FA5", text: "#E6F1FB" },
+  { cat: true, label: "CONCEPTION & DESIGN" },
+  { label: "Maquettes Figma (UX)", start: 4, dur: 2, color: "#0F6E56", text: "#E1F5EE" },
+  { label: "Architecture API REST", start: 4, dur: 2, color: "#0F6E56", text: "#E1F5EE" },
+  { label: "Schéma BDD SQL", start: 5, dur: 2, color: "#0F6E56", text: "#E1F5EE" },
+  { label: "Prototypage UI", start: 6, dur: 2, color: "#0F6E56", text: "#E1F5EE" },
+  { cat: true, label: "DÉVELOPPEMENT" },
+  { label: "Setup projet (Node/React)", start: 8, dur: 1, color: "#BA7517", text: "#FAEEDA" },
+  { label: "Authentification (JWT)", start: 8, dur: 2, color: "#BA7517", text: "#FAEEDA" },
+  { label: "Back-End : API menus", start: 9, dur: 2, color: "#BA7517", text: "#FAEEDA" },
+  { label: "Back-End : réservations", start: 10, dur: 2, color: "#BA7517", text: "#FAEEDA" },
+  { label: "Gestion QR Code", start: 11, dur: 2, color: "#BA7517", text: "#FAEEDA" },
+  { label: "Front-End étudiant", start: 9, dur: 3, color: "#854F0B", text: "#FAEEDA" },
+  { label: "Front-End admin", start: 11, dur: 2, color: "#854F0B", text: "#FAEEDA" },
+  { label: "Gestion financière", start: 12, dur: 1, color: "#BA7517", text: "#FAEEDA" },
+  { cat: true, label: "TESTS & LIVRAISON" },
+  { label: "Tests unitaires & API", start: 13, dur: 1, color: "#A32D2D", text: "#FCEBEB" },
+  { label: "Tests intégration", start: 13, dur: 2, color: "#A32D2D", text: "#FCEBEB" },
+  { label: "Recette utilisateur", start: 14, dur: 1, color: "#A32D2D", text: "#FCEBEB" },
+  { label: "Corrections / bug fix", start: 14, dur: 1, color: "#791F1F", text: "#FCEBEB" },
+  { label: "Documentation finale", start: 14, dur: 2, color: "#791F1F", text: "#FCEBEB" },
+  { label: "Livraison & déploiement", start: 15, dur: 1, color: "#501313", text: "#FCEBEB" },
+];
+
+const header = document.getElementById('weeks-header');
+for (let i = 1; i <= WEEKS; i++) {
+  const d = document.createElement('div');
+  d.className = 'gantt-week';
+  d.textContent = 'S' + i;
+  header.appendChild(d);
+}
+
+const body = document.getElementById('gantt-body');
+tasks.forEach(t => {
+  const row = document.createElement('div');
+  row.className = 'gantt-row';
+  const lbl = document.createElement('div');
+  lbl.className = t.cat ? 'gantt-label cat' : 'gantt-label';
+  lbl.textContent = t.label;
+  row.appendChild(lbl);
+
+  if (!t.cat) {
+    const track = document.createElement('div');
+    track.className = 'gantt-track';
+    for (let i = 0; i < WEEKS; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'gantt-cell';
+      track.appendChild(cell);
+    }
+    const bar = document.createElement('div');
+    bar.className = 'gantt-bar';
+    const cellPct = 100 / WEEKS;
+    bar.style.left = (t.start * cellPct) + '%';
+    bar.style.width = (t.dur * cellPct) + '%';
+    bar.style.background = t.color;
+    bar.style.color = t.text;
+    track.appendChild(bar);
+    row.appendChild(track);
+  }
+  body.appendChild(row);
+});
+</script>

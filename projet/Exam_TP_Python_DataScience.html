@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Examen TP — Python & Data Science</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f3ee;
+    --surface: #ffffff;
+    --border: #d9d5cc;
+    --text: #1a1a18;
+    --muted: #6b6960;
+    --accent: #1a3a5c;
+    --accent-light: #e8f0f8;
+    --green: #1a4a2e;
+    --green-light: #e6f2eb;
+    --amber: #5c3a00;
+    --amber-light: #fdf0d8;
+    --red: #5c1a1a;
+    --red-light: #fde8e8;
+    --code-bg: #1e1e2e;
+    --code-text: #cdd6f4;
+    --mono: 'IBM Plex Mono', monospace;
+    --serif: 'DM Serif Display', serif;
+    --sans: 'DM Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  .page-wrapper {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 32px 80px;
+  }
+
+  /* HEADER */
+  .header {
+    border-bottom: 2px solid var(--text);
+    padding-bottom: 24px;
+    margin-bottom: 40px;
+  }
+
+  .header-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .institution {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .exam-info {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  .exam-title {
+    font-family: var(--serif);
+    font-size: 42px;
+    line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .exam-subtitle {
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 300;
+  }
+
+  /* INFO BOX */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 32px;
+  }
+
+  .info-cell {
+    background: var(--surface);
+    padding: 14px 18px;
+  }
+
+  .info-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .info-value {
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  /* INSTRUCTIONS */
+  .instructions {
+    background: var(--accent-light);
+    border-left: 3px solid var(--accent);
+    padding: 16px 20px;
+    border-radius: 0 6px 6px 0;
+    margin-bottom: 40px;
+    font-size: 13.5px;
+  }
+
+  .instructions strong {
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .instructions ul {
+    list-style: none;
+    margin-top: 8px;
+  }
+
+  .instructions ul li::before {
+    content: "→ ";
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* PART HEADERS */
+  .part {
+    margin-bottom: 48px;
+  }
+
+  .part-header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    border-bottom: 1.5px solid var(--text);
+    padding-bottom: 10px;
+    margin-bottom: 24px;
+  }
+
+  .part-number {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .part-title {
+    font-family: var(--serif);
+    font-size: 26px;
+    flex: 1;
+  }
+
+  .part-points {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--text);
+    color: var(--bg);
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  /* EXERCISES */
+  .exercise {
+    margin-bottom: 28px;
+  }
+
+  .exercise-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .exercise-num {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .exercise-title {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .exercise-pts {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-left: auto;
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  /* QUESTIONS */
+  .question-list {
+    list-style: none;
+    counter-reset: qnum;
+  }
+
+  .question-item {
+    counter-increment: qnum;
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 0.5px solid var(--border);
+    align-items: flex-start;
+  }
+
+  .question-item:last-child { border-bottom: none; }
+
+  .q-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--surface);
+    background: var(--muted);
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .q-text {
+    flex: 1;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .q-pts {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+
+  /* CODE BLOCKS */
+  .code-block {
+    background: var(--code-bg);
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin: 10px 0;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: var(--code-text);
+    overflow-x: auto;
+  }
+
+  .code-block .kw  { color: #cba6f7; }
+  .code-block .fn  { color: #89b4fa; }
+  .code-block .str { color: #a6e3a1; }
+  .code-block .num { color: #fab387; }
+  .code-block .cm  { color: #6c7086; font-style: italic; }
+
+  /* ANSWER LINES */
+  .answer-area {
+    background: #fafaf8;
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin-top: 8px;
+    min-height: 40px;
+  }
+
+  .answer-line {
+    border-bottom: 1px solid var(--border);
+    height: 28px;
+    margin-bottom: 4px;
+  }
+
+  .answer-area-code {
+    background: #fafaf8;
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin-top: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #999;
+  }
+
+  .answer-area-code .code-line {
+    border-bottom: 1px solid #e8e6e0;
+    height: 24px;
+    margin-bottom: 2px;
+  }
+
+  /* TAGS */
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-right: 4px;
+  }
+
+  .tag-numpy  { background: #e8f0f8; color: #1a3a5c; }
+  .tag-pandas { background: #e6f2eb; color: #1a4a2e; }
+  .tag-ml     { background: #fdf0d8; color: #5c3a00; }
+  .tag-viz    { background: #fde8e8; color: #5c1a1a; }
+
+  /* NOTE BOXES */
+  .note {
+    background: var(--amber-light);
+    border-left: 3px solid #e89c3a;
+    padding: 10px 14px;
+    border-radius: 0 4px 4px 0;
+    font-size: 12.5px;
+    margin: 8px 0;
+    color: var(--amber);
+  }
+
+  /* TABLE */
+  table.grading {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-top: 8px;
+  }
+
+  table.grading th, table.grading td {
+    text-align: left;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+  }
+
+  table.grading th {
+    background: var(--text);
+    color: var(--bg);
+    font-weight: 500;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.5px;
+  }
+
+  table.grading tr:nth-child(even) td { background: #fafaf8; }
+
+  table.grading .total-row td {
+    font-weight: 600;
+    background: var(--accent-light);
+    color: var(--accent);
+  }
+
+  /* SEPARATOR */
+  .sep {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+  }
+
+  /* FOOTER */
+  .footer {
+    margin-top: 64px;
+    padding-top: 20px;
+    border-top: 2px solid var(--text);
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  @media print {
+    body { background: white; }
+    .page-wrapper { padding: 20px; }
+    .code-block { border: 1px solid #ccc; }
+  }
+</style>
+</head>
+<body>
+<div class="page-wrapper">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-meta">
+      <div class="institution">Département Informatique & Data Science</div>
+      <div class="exam-info">
+        Année universitaire 2024–2025<br>
+        Semestre 2
+      </div>
+    </div>
+    <h1 class="exam-title">Examen TP<br>Python & Data Science</h1>
+    <p class="exam-subtitle">NumPy · Pandas · Visualisation · Régression Linéaire</p>
+  </div>
+
+  <!-- INFO GRID -->
+  <div class="info-grid">
+    <div class="info-cell">
+      <div class="info-label">Durée</div>
+      <div class="info-value">2h30</div>
+    </div>
+    <div class="info-cell">
+      <div class="info-label">Note totale</div>
+      <div class="info-value">40 points</div>
+    </div>
+    <div class="info-cell">
+      <div class="info-label">Documents</div>
+      <div class="info-value">Non autorisés</div>
+    </div>
+    <div class="info-cell">
+      <div class="info-label">Outils</div>
+      <div class="info-value">Jupyter / VS Code</div>
+    </div>
+  </div>
+
+  <!-- INSTRUCTIONS -->
+  <div class="instructions">
+    <strong>Instructions générales :</strong>
+    <ul>
+      <li>Répondez directement dans le notebook Jupyter fourni.</li>
+      <li>Chaque réponse doit être exécutable sans erreur.</li>
+      <li>Nommez vos variables clairement et commentez votre code.</li>
+      <li>Les imports nécessaires sont déjà fournis dans la cellule initiale.</li>
+      <li>En cas d'ambiguïté, précisez vos hypothèses dans une cellule Markdown.</li>
+    </ul>
+  </div>
+
+  <!-- GRADING TABLE -->
+  <div style="margin-bottom: 40px;">
+    <div class="part-number" style="margin-bottom: 10px;">Barème</div>
+    <table class="grading">
+      <thead>
+        <tr>
+          <th>Partie</th>
+          <th>Thème</th>
+          <th>Points</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Partie I</td>
+          <td>NumPy — Manipulation de tableaux</td>
+          <td>10 pts</td>
+        </tr>
+        <tr>
+          <td>Partie II</td>
+          <td>Pandas — Analyse de données (Titanic)</td>
+          <td>14 pts</td>
+        </tr>
+        <tr>
+          <td>Partie III</td>
+          <td>Visualisation — Seaborn & Matplotlib</td>
+          <td>6 pts</td>
+        </tr>
+        <tr>
+          <td>Partie IV</td>
+          <td>Régression Linéaire — Machine Learning</td>
+          <td>10 pts</td>
+        </tr>
+        <tr class="total-row">
+          <td colspan="2"><strong>Total</strong></td>
+          <td><strong>40 pts</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ===== PARTIE I : NUMPY ===== -->
+  <div class="part">
+    <div class="part-header">
+      <div class="part-number">Partie I</div>
+      <h2 class="part-title">NumPy — Manipulation de tableaux</h2>
+      <div class="part-points">10 pts</div>
+    </div>
+
+    <!-- EX 1 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">Ex 1.1</span>
+        <span class="tag tag-numpy">NumPy</span>
+        <span class="exercise-title">Table de multiplication</span>
+        <span class="exercise-pts">3 pts</span>
+      </div>
+      <ol class="question-list">
+        <li class="question-item">
+          <span class="q-num">1</span>
+          <span class="q-text">Créez une matrice <code>M</code> de taille 8×8 représentant la table de multiplication, c'est-à-dire <code>M[i,j] = (i+1)*(j+1)</code>. Utilisez <strong>uniquement des opérations vectorielles NumPy</strong> (pas de boucle <code>for</code>).</span>
+          <span class="q-pts">1.5 pt</span>
+        </li>
+        <li class="question-item">
+          <span class="q-num">2</span>
+          <span class="q-text">Extrayez la sous-matrice correspondant aux 4 premières lignes et aux 4 dernières colonnes.</span>
+          <span class="q-pts">0.5 pt</span>
+        </li>
+        <li class="question-item">
+          <span class="q-num">3</span>
+          <span class="q-text">Vérifiez (avec du code) si la somme de chaque ligne est égale à la somme de chaque colonne dans votre matrice M. Affichez le résultat sous la forme d'un booléen.</span>
+          <span class="q-pts">1 pt</span>
+        </li>
+      </ol>
+    </div>
+
+    <!-- EX 2 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">Ex 1.2</span>
+        <span class="tag tag-numpy">NumPy</span>
+        <span class="exercise-title">Normalisation et statistiques</span>
+        <span class="exercise-pts">3 pts</span>
+      </div>
+      <ol class="question-list">
+        <li class="question-item">
+          <span class="q-num">1</span>
+          <span class="q-text">Créez un tableau <code>X</code> de forme (50, 4) avec des valeurs aléatoires uniformes comprises entre -20.6 et 67.5.</span>
+          <span class="q-pts">0.5 pt</span>
+        </li>
+        <li class="question-item">
+          <span class="q-num">2</span>
+          <span class="q-text">Implémentez la fonction <code>min_max_scaler(data)</code> qui normalise chaque colonne entre 0 et 1 selon la formule : <code>(x - min) / (max - min)</code>. Appliquez-la sur <code>X</code>.</span>
+          <span class="q-pts">1 pt</span>
+        </li>
+        <li class="question-item">
+          <span class="q-num">3</span>
+          <span class="q-text">Implémentez la fonction <code>standard_scaler(data)</code> qui centre-réduit chaque colonne (moyenne 0, écart-type 1). Vérifiez que la moyenne de chaque colonne normalisée est bien ≈ 0.</span>
+          <span class="q-pts">1.5 pt</span>
+        </li>
+      </ol>
+      <div class="note">💡 Indice : utilisez <code>np.mean()</code>, <code>np.std()</code>, <code>np.max()</code>, <code>np.min()</code> avec l'argument <code>axis=0</code>.</div>
+    </div>
+
+    <!-- EX 3 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">Ex 1.3</span>
+        <span class="tag tag-numpy">NumPy</span>
+        <span class="exercise-title">Régression linéaire manuelle</span>
+        <span class="exercise-pts">4 pts</span>
+      </div>
+      <ol class="question-list">
+        <li class="question-item">
+          <span class="q-num">1</span>
+          <span class="q-text">Créez un vecteur de poids <code>W</code> (3 valeurs aléatoires entre 0.25 et 1.36), un vecteur d'entrée <code>x</code> (3 valeurs entre 1.35 et 4.19), et un biais <code>b</code> (scalaire entre 0.1 et 0.96).</span>
+          <span class="q-pts">0.5 pt</span>
+        </li>
+        <li class="question-item">
+          <span class="q-num">2</span>
+          <span class="q-text">Calculez la prédiction <code>y = W·x + b</code> en utilisant le produit scalaire NumPy. Quelle opération matricielle utilise-t-on ?</span>
+          <span class="q-pts">1 pt</span>
+        </li>
+        <li class="question-item">
+          <span class="q-num">3</span>
+          <span class="q-text">Simulez un réseau de neurones à 1 couche cachée avec l'architecture suivante : 3 entrées → 2 neurones (couche cachée) → 1 sortie. Utilisez l'activation <strong>ReLU</strong> sur la couche cachée (<code>np.maximum(0, ...)</code>). Initialisez tous les poids et biais aléatoirement.</span>
+          <span class="q-pts">2.5 pts</span>
+        </li>
+      </ol>
+      <div class="note">💡 ReLU(x) = max(0, x). Pour un neurone z, l'activation est max(0, z). Faites attention aux dimensions des matrices.</div>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ===== PARTIE II : PANDAS ===== -->
+  <div class="part">
+    <div class="part-header">
+      <div class="part-number">Partie II</div>
+      <h2 class="part-title">Pandas — Analyse du dataset Titanic</h2>
+      <div class="part-points">14 pts</div>
+    </div>
+
+    <div class="note" style="margin-bottom: 18px;">📂 Le fichier <code>titanic.csv</code> est fourni. Commencez par l'importer avec <code>pd.read_csv('titanic.csv')</code>.</div>
+
+    <!-- EX 2.1 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">Ex 2.1</span>
+        <span class="tag tag-pandas">Pandas</span>
+        <span class="exercise-title">Exploration et nettoyage des données</span>
+        <span class="exercise-pts">5 pts</span>
+      </div>
+      <ol class="question-list">
+        <li class="question-item">
+          <span class="q-num">1</span>
+          <span class="q-text">Affichez les 10 premières lignes du DataFrame. Quelle est la forme (nombre de lignes et colonnes) du dataset ?</span>
+          <span class="q-pts">0.5 pt</span>
+        </li>
+        <li class="question-item">
+          <span class="q-num">2</span>
+          <span class="q-text">Identifiez toutes les colonnes contenant des valeurs manquantes et indiquez leur nombre respectif.</span>
+          <span class="q-pts">0.5 pt</span>
+        </li>
+        <li class="question-item">
+          <span class="q-num">3</span>
+          <span class="q-text">Supprimez toutes les lignes où la colonne <code>age</code> est manquante. Combien de lignes reste-t-il ?</span>
+          <span class="q-pts">1 pt</span>
+        </li>
+        <li class="question-item">
+          <span class="q-num">4</span>
+          <span class="q-text">Pour la colonne <code>embark_town</code>, remplacez les valeurs manquantes par la chaîne <code>'Inconnu'</code>. Vérifiez qu'il ne reste plus de valeurs nulles dans cette colonne.</span>
+          <span class="q-pts">1 pt</span>
+        </li>
+        <li class="question-item">
+          <span class="q-num">5</span>
+          <span class="q-text">Créez une nouvelle colonne <code>family_size</code> représentant la taille du groupe familial : <code>sibsp + parch</code>. Affichez les 5 premières lignes pour vérifier.</span>
+          <span class="q-pts">1 pt</span>
+        </li>
+        <li class="question-item">
+          <span class="q-num">6</span>
+          <span class="q-text">Créez une colonne <code>category_age</code> qui classe chaque passager selon son âge : <code>'Enfant'</code> (0–17 ans), <code>'Adulte'</code> (18–49 ans), <code>'Senior'</code> (50 ans et plus). Utilisez <code>pd.cut()</code> ou la méthode <code>.apply()</code>.</span>
+          <span class="q-pts">1 pt</span>
+        </li>
+      </ol>
+    </div>
+
+    <!-- EX 2.2 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">Ex 2.2</span>
+        <span class="tag tag-pandas">Pandas</span>
+        <span class="exercise-title">Filtrage et sélection</span>
+        <span class="exercise-pts">5 pts</span>
+      </div>
+      <ol class="question-list">
+        <li class="question-item">
+          <span class="q-num">1</span>
+          <span class="q-text">Affichez tous les passagers de <strong>1ère classe</strong> qui ont <strong>survécu</strong> et qui sont de <strong>sexe féminin</strong>. Combien sont-ils ?</span>
+          <span class="q-pts">1 pt</span>
+        </li>
+        <li class="question-item">
+          <span class="q-num">2</span>
+          <span class="q-text">Affichez les passagères de 1ère classe dont l'âge est exactement 16, 17 ou 18 ans. Utilisez <code>.isin()</code>.</span>
+          <span class="q-pts">1 pt</span>
+        </li>
+        <li class="question-item">
+          <span class="q-num">3</span>
+          <span class="q-text">Calculez le prix moyen du billet (<code>fare</code>) par classe de voyage (<code>class</code>) en utilisant <code>groupby</code>.</span>
+          <span class="q-pts">1 pt</span>
+        </li>
+        <li class="question-item">
+          <span class="q-num">4</span>
+          <span class="q-text">Calculez le taux de survie moyen (<code>survived</code>) par catégorie d'âge (<code>category_age</code>). Quelle catégorie a le meilleur taux de survie ?</span>
+          <span class="q-pts">1.5 pts</span>
+        </li>
+        <li class="question-item">
+          <span class="q-num">5</span>
+          <span class="q-text">Parmi les passagers masculins de 1ère classe, quel pourcentage a survécu ? Affichez le résultat arrondi à 2 décimales.</span>
+          <span class="q-pts">0.5 pt</span>
+        </li>
+      </ol>
+    </div>
+
+    <!-- EX 2.3 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">Ex 2.3</span>
+        <span class="tag tag-pandas">Pandas</span>
+        <span class="exercise-title">Fusion de DataFrames</span>
+        <span class="exercise-pts">4 pts</span>
+      </div>
+      <div class="note" style="margin-bottom: 12px;">📂 Deux fichiers sont fournis : <code>CAvideos.csv</code> et <code>FRvideos.csv</code> contenant des données YouTube.</div>
+      <ol class="question-list">
+        <li class="question-item">
+          <span class="q-num">1</span>
+          <span class="q-text">Importez les deux fichiers dans <code>ca_videos</code> et <code>fr_videos</code>. Affichez leur forme respective.</span>
+          <span class="q-pts">0.5 pt</span>
+        </li>
+        <li class="question-item">
+          <span class="q-num">2</span>
+          <span class="q-text">Concatenez les deux DataFrames <strong>verticalement</strong> (axe 0) dans un DataFrame <code>all_videos</code>. Vérifiez la nouvelle forme.</span>
+          <span class="q-pts">1 pt</span>
+        </li>
+        <li class="question-item">
+          <span class="q-num">3</span>
+          <span class="q-text">Quelle est la différence entre <code>pd.concat(..., axis=0)</code> et <code>pd.concat(..., axis=1)</code> ? Démontrez-le avec un exemple et expliquez en commentaire.</span>
+          <span class="q-pts">1.5 pts</span>
+        </li>
+        <li class="question-item">
+          <span class="q-num">4</span>
+          <span class="q-text">Dans <code>all_videos</code>, vérifiez s'il y a des doublons. S'il y en a, supprimez-les et indiquez combien ont été retirés.</span>
+          <span class="q-pts">1 pt</span>
+        </li>
+      </ol>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ===== PARTIE III : VISUALISATION ===== -->
+  <div class="part">
+    <div class="part-header">
+      <div class="part-number">Partie III</div>
+      <h2 class="part-title">Visualisation — Seaborn & Matplotlib</h2>
+      <div class="part-points">6 pts</div>
+    </div>
+
+    <div class="note" style="margin-bottom: 18px;">📂 Utilisez le dataset <code>50_Startups.csv</code> pour cette partie. Supprimez d'abord les doublons.</div>
+
+    <!-- EX 3.1 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">Ex 3.1</span>
+        <span class="tag tag-viz">Visualisation</span>
+        <span class="exercise-title">Graphiques univariés et bivariés</span>
+        <span class="exercise-pts">3.5 pts</span>
+      </div>
+      <ol class="question-list">
+        <li class="question-item">
+          <span class="q-num">1</span>
+          <span class="q-text">Tracez un <strong>boxplot horizontal</strong> uniquement pour la colonne <code>Profit</code>. Interprétez visuellement la médiane et les potentiels outliers dans un commentaire.</span>
+          <span class="q-pts">1 pt</span>
+        </li>
+        <li class="question-item">
+          <span class="q-num">2</span>
+          <span class="q-text">Créez un <strong>pairplot</strong> du dataset entier en colorant les points selon la variable <code>State</code>. Que peut-on observer sur la relation entre <code>R&amp;D Spend</code> et <code>Profit</code> ?</span>
+          <span class="q-pts">1.5 pts</span>
+        </li>
+        <li class="question-item">
+          <span class="q-num">3</span>
+          <span class="q-text">Quelle est la différence principale entre Matplotlib et Seaborn ? Donnez un exemple d'usage où vous préféreriez l'un à l'autre.</span>
+          <span class="q-pts">1 pt</span>
+        </li>
+      </ol>
+    </div>
+
+    <!-- EX 3.2 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">Ex 3.2</span>
+        <span class="tag tag-viz">Visualisation</span>
+        <span class="exercise-title">Matrice de corrélation</span>
+        <span class="exercise-pts">2.5 pts</span>
+      </div>
+      <ol class="question-list">
+        <li class="question-item">
+          <span class="q-num">1</span>
+          <span class="q-text">Après avoir appliqué un <code>MinMaxScaler</code> sur les colonnes numériques (sans <code>State</code>), calculez la matrice de corrélation avec la méthode de <strong>Pearson</strong> et affichez-la sous forme de heatmap annotée.</span>
+          <span class="q-pts">1.5 pts</span>
+        </li>
+        <li class="question-item">
+          <span class="q-num">2</span>
+          <span class="q-text">En vous basant sur la heatmap, quelle variable est la plus corrélée au <code>Profit</code> ? Cette corrélation est-elle positive ou négative ? Justifiez.</span>
+          <span class="q-pts">1 pt</span>
+        </li>
+      </ol>
+    </div>
+  </div>
+
+  <hr class="sep">
+
+  <!-- ===== PARTIE IV : REGRESSION ===== -->
+  <div class="part">
+    <div class="part-header">
+      <div class="part-number">Partie IV</div>
+      <h2 class="part-title">Régression Linéaire — Prédiction du Profit</h2>
+      <div class="part-points">10 pts</div>
+    </div>
+
+    <div class="note" style="margin-bottom: 18px;">📂 Continuez avec le dataset <code>50_Startups.csv</code> nettoyé des doublons de la Partie III.</div>
+
+    <!-- EX 4.1 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">Ex 4.1</span>
+        <span class="tag tag-ml">Machine Learning</span>
+        <span class="exercise-title">Préparation des données</span>
+        <span class="exercise-pts">3 pts</span>
+      </div>
+      <ol class="question-list">
+        <li class="question-item">
+          <span class="q-num">1</span>
+          <span class="q-text">Définissez <code>X</code> avec les colonnes <code>['R&D Spend', 'Administration', 'Marketing Spend', 'State']</code> et <code>y</code> avec la colonne <code>Profit</code>.</span>
+          <span class="q-pts">0.5 pt</span>
+        </li>
+        <li class="question-item">
+          <span class="q-num">2</span>
+          <span class="q-text">La colonne <code>State</code> est de type catégoriel. Appliquez <code>pd.get_dummies()</code> avec <code>drop_first=True</code> pour l'encoder. Expliquez en commentaire pourquoi on utilise <code>drop_first=True</code>.</span>
+          <span class="q-pts">1.5 pts</span>
+        </li>
+        <li class="question-item">
+          <span class="q-num">3</span>
+          <span class="q-text">Divisez les données en jeu d'entraînement (80%) et de test (20%) avec <code>random_state=0</code>. Affichez les formes obtenues.</span>
+          <span class="q-pts">1 pt</span>
+        </li>
+      </ol>
+    </div>
+
+    <!-- EX 4.2 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">Ex 4.2</span>
+        <span class="tag tag-ml">Machine Learning</span>
+        <span class="exercise-title">Entraînement et prédiction</span>
+        <span class="exercise-pts">4 pts</span>
+      </div>
+      <ol class="question-list">
+        <li class="question-item">
+          <span class="q-num">1</span>
+          <span class="q-text">Entraînez un modèle de <code>LinearRegression</code> (sklearn) sur les données d'entraînement. Affichez l'intercept et les coefficients du modèle.</span>
+          <span class="q-pts">1 pt</span>
+        </li>
+        <li class="question-item">
+          <span class="q-num">2</span>
+          <span class="q-text">Effectuez des prédictions sur le jeu de test. Affichez les 10 premières paires (valeur réelle, valeur prédite) côte à côte.</span>
+          <span class="q-pts">1 pt</span>
+        </li>
+        <li class="question-item">
+          <span class="q-num">3</span>
+          <span class="q-text">Créez un DataFrame <code>dfcompare</code> contenant deux colonnes : <code>ProfitVrai</code> et <code>ProfitPredit</code>. Affichez-le.</span>
+          <span class="q-pts">1 pt</span>
+        </li>
+        <li class="question-item">
+          <span class="q-num">4</span>
+          <span class="q-text">Ajoutez une colonne <code>Erreur</code> (valeur absolue de la différence) à <code>dfcompare</code>. Quelle est l'erreur maximale observée ? Et la moyenne ?</span>
+          <span class="q-pts">1 pt</span>
+        </li>
+      </ol>
+    </div>
+
+    <!-- EX 4.3 -->
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="exercise-num">Ex 4.3</span>
+        <span class="tag tag-ml">Machine Learning</span>
+        <span class="exercise-title">Analyse statistique et interprétation</span>
+        <span class="exercise-pts">3 pts</span>
+      </div>
+      <ol class="question-list">
+        <li class="question-item">
+          <span class="q-num">1</span>
+          <span class="q-text">Calculez le pourcentage de startups dont le <code>Profit</code> est supérieur à la moyenne. Stockez ce résultat dans une variable et affichez-le.</span>
+          <span class="q-pts">1 pt</span>
+        </li>
+        <li class="question-item">
+          <span class="q-num">2</span>
+          <span class="q-text">Pour les startups avec un <code>R&D Spend</code> égal à 0, listez les États (<code>State</code>) concernés (valeurs uniques uniquement).</span>
+          <span class="q-pts">1 pt</span>
+        </li>
+        <li class="question-item">
+          <span class="q-num">3</span>
+          <span class="q-text">En vous basant sur les résultats du modèle et la matrice de corrélation (Partie III), répondez en Markdown : quel investissement a le plus d'impact sur le Profit ? Le modèle de régression linéaire est-il adapté à ces données ? Justifiez en 3 à 5 phrases.</span>
+          <span class="q-pts">1 pt</span>
+        </li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <span>Examen TP — Python &amp; Data Science</span>
+    <span>Bonne chance ! 🎓</span>
+    <span>40 points — 2h30</span>
+  </div>
+
+</div>
+</body>
+</html>

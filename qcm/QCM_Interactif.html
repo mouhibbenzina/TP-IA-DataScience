@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QCM Interactif — Examen Data Science</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f0f2f5;
+    padding: 20px;
+    color: #333;
+  }
+  .container { max-width: 900px; margin: 0 auto; }
+  h1 {
+    text-align: center;
+    color: #1a237e;
+    margin-bottom: 10px;
+    font-size: 1.8em;
+  }
+  .subtitle {
+    text-align: center;
+    color: #666;
+    margin-bottom: 25px;
+    font-size: 0.95em;
+  }
+  .progress-bar {
+    background: #e0e0e0;
+    border-radius: 10px;
+    height: 12px;
+    margin-bottom: 25px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #43a047, #66bb6a);
+    border-radius: 10px;
+    transition: width 0.3s ease;
+  }
+  .progress-text {
+    text-align: center;
+    font-size: 0.85em;
+    color: #555;
+    margin-bottom: 20px;
+  }
+  .theme-header {
+    background: #1a237e;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+    margin: 25px 0 15px 0;
+    font-size: 1.1em;
+    font-weight: 600;
+  }
+  .question-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    transition: box-shadow 0.2s;
+  }
+  .question-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+  .q-text {
+    font-weight: 600;
+    margin-bottom: 12px;
+    font-size: 1em;
+    line-height: 1.4;
+  }
+  .q-text code {
+    background: #e8eaf6;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.92em;
+  }
+  .options { display: flex; flex-direction: column; gap: 6px; }
+  .option-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1.5px solid #ddd;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 0.95em;
+  }
+  .option-label:hover { border-color: #7986cb; background: #f5f6ff; }
+  .option-label input[type="radio"] { accent-color: #1a237e; transform: scale(1.1); }
+  .option-label code {
+    background: #e8eaf6;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 0.92em;
+  }
+  .option-label.correct {
+    border-color: #2e7d32;
+    background: #e8f5e9;
+  }
+  .option-label.wrong {
+    border-color: #c62828;
+    background: #ffebee;
+  }
+  .option-label.show-correct {
+    border-color: #2e7d32;
+    background: #e8f5e9;
+  }
+  .btn-group {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    margin: 25px 0 20px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 12px 32px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.2s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-correct {
+    background: #2e7d32;
+    color: #fff;
+  }
+  .btn-correct:hover { background: #1b5e20; box-shadow: 0 4px 12px rgba(46,125,50,0.3); }
+  .btn-reset {
+    background: #c62828;
+    color: #fff;
+  }
+  .btn-reset:hover { background: #b71c1c; box-shadow: 0 4px 12px rgba(198,40,40,0.3); }
+  .score-box {
+    text-align: center;
+    font-size: 1.3em;
+    font-weight: 700;
+    padding: 18px;
+    margin: 15px 0 30px;
+    border-radius: 10px;
+    background: #e8eaf6;
+    color: #1a237e;
+    display: none;
+  }
+  .score-box.visible { display: block; }
+  footer {
+    text-align: center;
+    color: #999;
+    font-size: 0.82em;
+    margin-top: 30px;
+    padding-bottom: 20px;
+  }
+  @media (max-width: 600px) {
+    body { padding: 10px; }
+    h1 { font-size: 1.4em; }
+    .question-card { padding: 14px 16px; }
+    .btn { padding: 10px 20px; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <h1>QCM de Révision — Data Science</h1>
+  <p class="subtitle">CRISP-DM · NumPy · Pandas · Régression &amp; Visualisation</p>
+
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-text" id="progressText">0 / 49 répondues</div>
+
+  <div id="questionsContainer"></div>
+
+  <div class="btn-group">
+    <button class="btn btn-correct" onclick="corriger()">Corriger</button>
+    <button class="btn btn-reset" onclick="reinitialiser()">Réinitialiser</button>
+  </div>
+
+  <div class="score-box" id="scoreBox"></div>
+
+  <footer>Révisions — Examen Data Science</footer>
+</div>
+
+<script>
+const reponses = {
+  1:1, 2:1, 3:2, 4:2, 5:2, 6:1, 7:2, 8:1, 9:2, 10:0, 11:1, 12:2, 13:1, 14:2, 15:1,
+  16:1, 17:1, 18:1, 19:2, 20:0, 21:2, 22:0, 23:0, 24:1, 25:1, 26:1, 27:2, 28:1, 29:1,
+  30:1, 31:1, 32:1, 33:2, 34:0
+};
+
+const themes = [
+  {
+    nom: "Thème 1 : CRISP-DM",
+    debut: 1, fin: 15
+  },
+  {
+    nom: "Thème 2 : NumPy",
+    debut: 16, fin: 31
+  },
+  {
+    nom: "Thème 3 : Pandas",
+    debut: 32, fin: 40
+  },
+  {
+    nom: "Thème 4 : Régression &amp; Visualisation",
+    debut: 41, fin: 49
+  }
+];
+
+const questions = [
+  // CRISP-DM (Q1-15)
+  { id: 1, theme: 0, texte: "Que signifie l'acronyme <b>CRISP-DM</b> ?",
+    opts: ["Cross-Industry Systematic Process for Decision Making",
+           "<b>Cross-Industry Standard Process for Data Mining</b>",
+           "Central Repository for Integrated Statistical and Data Mining",
+           "Common Research and Integration System for Data Management"] },
+  { id: 2, theme: 0, texte: "En quelle année CRISP-DM a-t-il été publié et par qui a-t-il été développé ?",
+    opts: ["1996 par Osama Fayyad", "<b>1999 par IBM</b>", "2001 par SAS", "1995 par SPSS"] },
+  { id: 3, theme: 0, texte: "Quelle est la <b>première phase</b> de CRISP-DM ?",
+    opts: ["Data Preparation", "Data Understanding", "<b>Business Understanding</b>", "Modeling"] },
+  { id: 4, theme: 0, texte: "Dans CRISP-DM, après <b>Modeling</b>, quelle est l'étape suivante ?",
+    opts: ["Deployment", "Data Preparation", "<b>Evaluation</b>", "Business Understanding"] },
+  { id: 5, theme: 0, texte: "Combien y a-t-il de phases dans le cycle CRISP-DM ?",
+    opts: ["4", "5", "<b>6</b>", "7"] },
+  { id: 6, theme: 0, texte: "Quelle phase de CRISP-DM consiste à nettoyer les données, les recoder et les préparer pour les algorithmes ?",
+    opts: ["Data Understanding", "<b>Data Preparation</b>", "Modeling", "Evaluation"] },
+  { id: 7, theme: 0, texte: "Quel pourcentage de l'effort d'un projet est généralement consacré à la préparation des données ?",
+    opts: ["10 à 20 %", "25 à 40 %", "<b>50 à 80 %</b>", "90 à 95 %"] },
+  { id: 8, theme: 0, texte: "Quelle est la différence principale entre CRISP-DM et les modèles KDD/SEMMA ?",
+    opts: ["CRISP-DM a plus d'étapes", "<b>Les transitions entre étapes peuvent être inversées (nature cyclique)</b>", "CRISP-DM est spécifique au deep learning", "Il n'y a aucune différence"] },
+  { id: 9, theme: 0, texte: "Quelle autre méthodologie est citée dans le cours comme alternative à CRISP-DM ?",
+    opts: ["Waterfall", "Agile", "<b>SEMMA et KDD</b>", "PMP"] },
+  { id: 10, theme: 0, texte: "Que signifie l'acronyme <b>SEMMA</b> ?",
+    opts: ["<b>Sample, Explore, Modify, Model, Assess</b>", "Select, Extract, Merge, Model, Analyze",
+           "Sample, Evaluate, Modify, Model, Assess", "Segment, Explore, Modify, Merge, Analyze"] },
+  { id: 11, theme: 0, texte: "Dans la phase <b>Business Understanding</b>, quelle est la première tâche à réaliser ?",
+    opts: ["Collecter les données", "<b>Déterminer les objectifs métier</b>", "Choisir les algorithmes", "Nettoyer les données"] },
+  { id: 12, theme: 0, texte: "Lors de la phase de déploiement, combien de tâches principales sont identifiées ?",
+    opts: ["2", "3", "<b>4</b>", "5"] },
+  { id: 13, theme: 0, texte: "Quelle faiblesse de CRISP-DM est mentionnée dans le cours ?",
+    opts: ["Il est trop complexe à comprendre", "<b>Il n'est pas un cadre de coordination d'équipe</b>", "Il ne fonctionne qu'avec Python", "Il nécessite des données non structurées"] },
+  { id: 14, theme: 0, texte: "Selon le cours, avec quelle méthodologie agile peut-on combiner CRISP-DM ?",
+    opts: ["Kanban", "Extreme Programming", "<b>Scrum</b>", "Lean"] },
+  { id: 15, theme: 0, texte: "Qui a proposé la méthode <b>KDD</b> en 1996 ?",
+    opts: ["IBM", "<b>Osama Fayyad</b>", "SAS", "John Rollins"] },
+
+  // NumPy (Q16-31, originally 5-20)
+  { id: 16, theme: 1, texte: "Quelle commande crée un tableau NumPy 1D contenant les entiers de 0 à 35 ?",
+    opts: ["<code>np.arange(36)</code>", "<code>np.zeros(36)</code>", "<code>np.linspace(0,35,36)</code>", "<code>np.ones(36)</code>"] },
+  { id: 17, theme: 1, texte: "Comment transformer un vecteur de 36 éléments en une matrice 6×6 ?",
+    opts: ["<code>vec.transform(6,6)</code>", "<code>vec.reshape(6,6)</code>", "<code>vec.resize(6,6)</code>", "<code>vec.tomatrix(6,6)</code>"] },
+  { id: 18, theme: 1, texte: "Que fait <code>np.sum(matrix, axis=0)</code> ?",
+    opts: ["Somme chaque ligne", "<b>Somme chaque colonne</b>", "Somme tous les éléments", "Calcule la somme cumulée"] },
+  { id: 19, theme: 1, texte: "Comment remplacer tous les éléments négatifs d'un tableau par 0 ?",
+    opts: ["<code>vec[vec &lt; 0] = 0</code>", "<code>vec.replace(vec &lt; 0, 0)</code>", "<code>vec.negatives_to_zero()</code>", "<code>vec = abs(vec)</code>"] },
+  { id: 20, theme: 1, texte: "Que retourne <code>np.ma.masked_where(vec &lt; 0, vec)</code> ?",
+    opts: ["<b>Un tableau où les négatifs sont masqués</b>", "Un tableau sans les négatifs", "Une liste des indices négatifs", "Un tableau avec les négatifs remplacés par NaN"] },
+  { id: 21, theme: 1, texte: "Quelle est la formule du <b>Min-Max Scaler</b> (normalisation) avec NumPy ?",
+    opts: ["<code>(data - min) / (max - min)</code>", "<code>(data - mean) / std</code>", "<code>(data - max) / (min - max)</code>", "<code>data / max</code>"] },
+  { id: 22, theme: 1, texte: "Que calcule <code>(X_centered.T @ X_centered) / (n-1)</code> ?",
+    opts: ["La matrice de corrélation", "<b>La matrice de covariance</b>", "La matrice identité", "La matrice de variance"] },
+  { id: 23, theme: 1, texte: "Pour un réseau de neurones, que fait <code>np.maximum(0, z)</code> ?",
+    opts: ["Applique Sigmoid", "Applique Tanh", "<b>Applique ReLU</b>", "Applique Softmax"] },
+  { id: 24, theme: 1, texte: "Quel est le résultat de l'opération <code>vec_col @ vec_line</code> si <code>vec_col</code> est (9×1) et <code>vec_line</code> est (1×9) ?",
+    opts: ["Un scalaire (produit scalaire)", "<b>Une matrice 9×9 (produit externe)</b>", "Un vecteur 9×1", "Une erreur de dimensions"] },
+  { id: 25, theme: 1, texte: "Dans la régression linéaire <code>y = W<sup>T</sup> x + b</code> avec W et x de taille (3,), comment calculer y ?",
+    opts: ["<code>(W.T @ x) + b</code>", "<code>(W @ x) + b</code>", "<code>np.dot(W, x) + b</code>", "<code>W * x + b</code>"] },
+  { id: 26, theme: 1, texte: "Que retourne <code>np.zeros((8,8))</code> ?",
+    opts: ["Une matrice 8×8 remplie de 1", "<b>Une matrice 8×8 remplie de 0</b>", "Une matrice 8×8 d'entiers aléatoires", "Une matrice identité 8×8"] },
+  { id: 27, theme: 1, texte: "Quelle fonction de normalisation standardise avec <b>moyenne=0 et écart-type=1</b> ?",
+    opts: ["<code>(data - min) / (max - min)</code>", "<b><code>(data - mean) / std</code></b>", "<code>data / sum(data)</code>", "<code>log(data)</code>"] },
+  { id: 28, theme: 1, texte: "Comment créer une matrice diagonale avec NumPy ?",
+    opts: ["<code>np.diag(v)</code>", "<code>np.identity(n)</code>", "<code>np.eye(n)</code>", "Les deux A et C"] },
+  { id: 29, theme: 1, texte: "Que fait <code>np.random.uniform(-20.6, 67.5, (50,4))</code> ?",
+    opts: ["Crée 50×4 valeurs aléatoires uniformes entre -20.6 et 67.5", "Crée 50×4 valeurs selon une loi normale", "Crée 50×4 entiers aléatoires", "Crée un tableau vide"] },
+  { id: 30, theme: 1, texte: "Dans un réseau de neurones avec 3 entrées, 2 neurones cachés et 1 sortie, quelles sont les dimensions de W<sub>1</sub> ?",
+    opts: ["2×3", "1×3", "<b>3×2</b>", "2×1"] },
+  { id: 31, theme: 1, texte: "Que retourne <code>np.arange(20).reshape(-1, 2)</code> ?",
+    opts: ["Une matrice 10×2 avec des valeurs de 0 à 19", "Un vecteur 1×20", "Une matrice 2×10", "Une erreur"] },
+
+  // Pandas (Q32-40, originally 17-25)
+  { id: 32, theme: 2, texte: "Comment charger un fichier CSV avec Pandas ?",
+    opts: ["<code>pd.load_csv('fichier.csv')</code>", "<b><code>pd.read_csv('fichier.csv')</code></b>", "<code>pd.open_csv('fichier.csv')</code>", "<code>pd.import_csv('fichier.csv')</code>"] },
+  { id: 33, theme: 2, texte: "Que retourne <code>data.isnull().sum()</code> ?",
+    opts: ["Le nombre total de valeurs manquantes", "<b>Le nombre de valeurs manquantes par colonne</b>", "Les lignes avec des valeurs manquantes", "La somme des NaN"] },
+  { id: 34, theme: 2, texte: "Comment supprimer les lignes où la colonne 'age' est NaN ?",
+    opts: ["<code>data.drop('age', na=True)</code>", "<code>data.dropna(axis='age')</code>", "<b><code>data.dropna(subset=['age'], inplace=True)</code></b>", "<code>data.remove_null('age')</code>"] },
+  { id: 35, theme: 2, texte: "Quelle méthode remplit les valeurs manquantes avec <b>'Inconnu'</b> ?",
+    opts: ["<b><code>data.embark_town.fillna('Inconnu', inplace=True)</code></b>", "<code>data.embark_town.replace(NaN, 'Inconnu')</code>", "<code>data.embark_town.fill('Inconnu')</code>", "<code>data.embark_town.setna('Inconnu')</code>"] },
+  { id: 36, theme: 2, texte: "Que fait <code>data.apply(ma_fonction)</code> ?",
+    opts: ["Applique une fonction à l'index", "Applique une fonction au nom des colonnes", "<b>Applique une fonction à chaque élément (ou axe) du DataFrame</b>", "Applique une fonction seulement sur les colonnes numériques"] },
+  { id: 37, theme: 2, texte: "Comment filtrer les <b>femmes survivantes en première classe</b> dans le Titanic ?",
+    opts: ["<b><code>data.loc[(data.survived==1) &amp; (data.sex=='female') &amp; (data.pclass==1)]</code></b>", "<code>data[(data.survived==1) or (data.sex=='female') or (data.pclass==1)]</code>", "<code>data.filter(survived=1, sex='female', pclass=1)</code>", "<code>data.where(survived==1 &amp; sex=='female' &amp; pclass==1)</code>"] },
+  { id: 38, theme: 2, texte: "Comment créer une nouvelle colonne <code>family_size = sibsp + parch</code> ?",
+    opts: ["<b><code>data['family_size'] = data.sibsp + data.parch</code></b>", "<code>data.new_column('family_size', data.sibsp + data.parch)</code>", "<code>data['family_size'] = sum(data.sibsp, data.parch)</code>", "<code>data.add_column('family_size', data.sibsp + data.parch)</code>"] },
+  { id: 39, theme: 2, texte: "Que fait <code>data.iloc[:10]</code> ?",
+    opts: ["Sélectionne les 10 dernières lignes", "<b>Sélectionne les 10 premières lignes par index positionnel</b>", "Sélectionne les colonnes 1 à 10", "Sélectionne les lignes 1 à 10"] },
+  { id: 40, theme: 2, texte: "Quelle colonne du dataset Titanic a le <b>plus de valeurs manquantes</b> (688 NaN) ?",
+    opts: ["age", "<b>deck</b>", "embarked", "cabin"] },
+
+  // Régression & Visualisation (Q41-49, originally 26-34)
+  { id: 41, theme: 3, texte: "Quelle bibliothèque est une <b>surcouche haut niveau</b> de Matplotlib ?",
+    opts: ["Plotly", "<b>Seaborn</b>", "Bokeh", "ggplot"] },
+  { id: 42, theme: 3, texte: "Que retourne <code>df.describe()</code> ?",
+    opts: ["Le nombre de valeurs manquantes", "Les premières lignes du DataFrame",
+           "<b>Des statistiques descriptives (moyenne, écart-type, min, max, quartiles)</b>", "Un résumé des types de données"] },
+  { id: 43, theme: 3, texte: "Que fait <code>pd.get_dummies(data, drop_first=True)</code> ?",
+    opts: ["Supprime les doublons", "<b>Crée des variables indicatrices (one-hot encoding)</b>", "Convertit les colonnes numériques en catégorielles", "Normalise les données"] },
+  { id: 44, theme: 3, texte: "Avec scikit-learn, comment normaliser les données entre <b>0 et 1</b> ?",
+    opts: ["<code>StandardScaler().fit_transform(data)</code>", "<b><code>MinMaxScaler().fit_transform(data)</code></b>", "<code>Normalizer().fit_transform(data)</code>", "<code>MaxAbsScaler().fit_transform(data)</code>"] },
+  { id: 45, theme: 3, texte: "Quel paramètre de <code>train_test_split</code> définit la proportion de test ?",
+    opts: ["<code>train_size</code>", "<b><code>test_size</code></b>", "<code>split_size</code>", "<code>val_size</code>"] },
+  { id: 46, theme: 3, texte: "Quel type de graphique utilise <code>sns.heatmap()</code> ?",
+    opts: ["Un histogramme", "<b>Une carte de chaleur (heatmap)</b>", "Un boxplot", "Un pairplot"] },
+  { id: 47, theme: 3, texte: "Que fait <code>df.duplicated().sum()</code> ?",
+    opts: ["Compte le nombre de valeurs manquantes", "<b>Compte le nombre de lignes dupliquées</b>", "Calcule la somme des doublons", "Supprime les doublons"] },
+  { id: 48, theme: 3, texte: "Quelle méthode de corrélation est utilisée par défaut dans <code>df.corr()</code> ?",
+    opts: ["Spearman", "Kendall", "<b>Pearson</b>", "Point-biserial"] },
+  { id: 49, theme: 3, texte: "En sklearn, quel import correspond à la régression linéaire ?",
+    opts: ["<b><code>from sklearn.linear_model import LinearRegression</code></b>", "<code>from sklearn.regression import LinearRegression</code>", "<code>from sklearn.model import LinearRegression</code>", "<code>from sklearn.linear import LinearRegression</code>"] }
+];
+
+function render() {
+  const container = document.getElementById('questionsContainer');
+  let html = '';
+  let currentTheme = -1;
+  questions.forEach(q => {
+    if (q.theme !== currentTheme) {
+      currentTheme = q.theme;
+      html += `<div class="theme-header">${themes[q.theme].nom}</div>`;
+    }
+    html += `<div class="question-card" id="q${q.id}">
+      <div class="q-text">${q.id}. ${q.texte}</div>
+      <div class="options">`;
+    const labels = ['A', 'B', 'C', 'D'];
+    q.opts.forEach((opt, idx) => {
+      const clean = opt.replace(/<\/?b>/g, '').replace(/<\/?code>/g, '').replace(/<\/?sup>/g, '');
+      html += `<label class="option-label" id="opt${q.id}_${idx}">
+        <input type="radio" name="q${q.id}" value="${idx}" onchange="updateProgress()">
+        <span><b>${labels[idx]}.</b> ${opt}</span>
+      </label>`;
+    });
+    html += `</div></div>`;
+  });
+  container.innerHTML = html;
+}
+
+function updateProgress() {
+  let answered = 0;
+  questions.forEach(q => {
+    const sel = document.querySelector(`input[name="q${q.id}"]:checked`);
+    if (sel) answered++;
+  });
+  const total = questions.length;
+  const pct = Math.round((answered / total) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${answered} / ${total} répondues`;
+}
+
+function corriger() {
+  let score = 0;
+  const total = questions.length;
+  let allAnswered = true;
+
+  questions.forEach(q => {
+    const sel = document.querySelector(`input[name="q${q.id}"]:checked`);
+    if (!sel) { allAnswered = false; return; }
+    const chosen = parseInt(sel.value);
+    const correct = reponses[q.id];
+
+    // Reset all labels for this question
+    for (let i = 0; i < 4; i++) {
+      const lbl = document.getElementById(`opt${q.id}_${i}`);
+      lbl.classList.remove('correct', 'wrong', 'show-correct');
+    }
+
+    if (chosen === correct) {
+      document.getElementById(`opt${q.id}_${chosen}`).classList.add('correct');
+      score++;
+    } else {
+      document.getElementById(`opt${q.id}_${chosen}`).classList.add('wrong');
+      document.getElementById(`opt${q.id}_${correct}`).classList.add('show-correct');
+    }
+  });
+
+  const sb = document.getElementById('scoreBox');
+  if (!allAnswered) {
+    sb.innerHTML = '⚠️ Répondez à toutes les questions avant de corriger.';
+    sb.className = 'score-box visible';
+    sb.style.background = '#fff3e0';
+    sb.style.color = '#e65100';
+    return;
+  }
+
+  const themeScores = themes.map(t => {
+    let sc = 0, tot = 0;
+    questions.forEach(q => {
+      if (q.theme === themes.indexOf(t)) {
+        tot++;
+        const sel = document.querySelector(`input[name="q${q.id}"]:checked`);
+        if (sel && parseInt(sel.value) === reponses[q.id]) sc++;
+      }
+    });
+    return { nom: t.nom, sc, tot };
+  });
+
+  let detailHtml = themeScores.map(t =>
+    `<span style="display:inline-block;margin:0 12px 6px 0;white-space:nowrap">${t.nom.split(' :')[1] || t.nom}: <b>${t.sc}/${t.tot}</b></span>`
+  ).join('');
+
+  const pct = Math.round((score / total) * 100);
+  let emoji = pct >= 80 ? '🎉' : pct >= 60 ? '💪' : pct >= 40 ? '📚' : '😅';
+  sb.innerHTML = `${emoji} <b>${score} / ${total}</b> (${pct}%)<br><small style="font-weight:400">${detailHtml}</small>`;
+  sb.className = 'score-box visible';
+  sb.style.background = pct >= 80 ? '#e8f5e9' : pct >= 60 ? '#fff8e1' : '#ffebee';
+  sb.style.color = pct >= 80 ? '#2e7d32' : pct >= 60 ? '#e65100' : '#c62828';
+}
+
+function reinitialiser() {
+  questions.forEach(q => {
+    const radios = document.querySelectorAll(`input[name="q${q.id}"]`);
+    radios.forEach(r => r.checked = false);
+    for (let i = 0; i < 4; i++) {
+      const lbl = document.getElementById(`opt${q.id}_${i}`);
+      lbl.classList.remove('correct', 'wrong', 'show-correct');
+    }
+  });
+  document.getElementById('scoreBox').className = 'score-box';
+  updateProgress();
+}
+
+render();
+updateProgress();
+</script>
+</body>
+</html>

@@ -1,0 +1,284 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.app { max-width: 680px; }
+.tabs { display: flex; gap: 4px; margin-bottom: 16px; flex-wrap: wrap; }
+.tab { padding: 7px 16px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-secondary); background: var(--color-background-secondary); font-size: 13px; color: var(--color-text-secondary); cursor: pointer; transition: all .15s; }
+.tab.active { background: var(--color-background-primary); color: var(--color-text-primary); border-color: var(--color-border-primary); font-weight: 500; }
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* Phone frame */
+.phone { width: 300px; height: 600px; border: 1.5px solid var(--color-border-secondary); border-radius: 28px; overflow: hidden; background: var(--color-background-primary); position: relative; box-shadow: 0 0 0 6px var(--color-background-secondary); }
+.phone-inner { height: 100%; overflow-y: auto; overflow-x: hidden; }
+.phone-wrap { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+
+/* Desktop frame */
+.desktop { width: 100%; border: 0.5px solid var(--color-border-secondary); border-radius: 8px; background: var(--color-background-secondary); overflow: hidden; }
+.desktop-bar { height: 28px; background: var(--color-background-tertiary); border-bottom: 0.5px solid var(--color-border-tertiary); display: flex; align-items: center; padding: 0 10px; gap: 5px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; }
+.desktop-layout { display: flex; min-height: 340px; }
+.sidebar { width: 180px; min-width: 180px; border-right: 0.5px solid var(--color-border-tertiary); background: var(--color-background-primary); padding: 12px 0; }
+.nav-item { padding: 8px 16px; font-size: 13px; color: var(--color-text-secondary); cursor: pointer; display: flex; align-items: center; gap: 8px; }
+.nav-item.active { background: var(--color-background-info); color: var(--color-text-info); font-weight: 500; border-radius: 0 6px 6px 0; margin-right: 8px; }
+.nav-logo { padding: 12px 16px 16px; font-size: 15px; font-weight: 500; color: var(--color-text-primary); border-bottom: 0.5px solid var(--color-border-tertiary); margin-bottom: 8px; }
+.main { flex: 1; padding: 16px; }
+
+/* Components */
+.card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 14px 16px; margin-bottom: 10px; }
+.badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 500; }
+.badge-blue { background: var(--color-background-info); color: var(--color-text-info); }
+.badge-green { background: var(--color-background-success); color: var(--color-text-success); }
+.badge-orange { background: var(--color-background-warning); color: var(--color-text-warning); }
+.badge-red { background: var(--color-background-danger); color: var(--color-text-danger); }
+.metric { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 10px 12px; flex: 1; min-width: 0; }
+.metric-val { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+.metric-lbl { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+.grid2 { display: flex; gap: 10px; margin-bottom: 10px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+
+/* phone-specific */
+.ph-header { background: #185FA5; color: #E6F1FB; padding: 20px 16px 14px; }
+.ph-title { font-size: 16px; font-weight: 500; }
+.ph-sub { font-size: 12px; opacity: .75; margin-top: 2px; }
+.ph-solde { background: rgba(255,255,255,.15); border-radius: 10px; padding: 10px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; }
+.ph-body { padding: 14px; }
+.ph-section { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 8px; letter-spacing: .04em; }
+.ph-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+.ph-btn { background: #185FA5; color: #E6F1FB; border: none; border-radius: 8px; padding: 10px; width: 100%; font-size: 13px; font-weight: 500; text-align: center; cursor: pointer; margin-top: 6px; }
+.ph-nav { display: flex; border-top: 0.5px solid var(--color-border-tertiary); position: sticky; bottom: 0; background: var(--color-background-primary); }
+.ph-nav-item { flex: 1; padding: 10px 0 6px; text-align: center; font-size: 10px; color: var(--color-text-secondary); }
+.ph-nav-item.active { color: #185FA5; font-weight: 500; }
+.ph-nav-dot { width: 22px; height: 22px; border-radius: 50%; background: var(--color-background-secondary); margin: 0 auto 3px; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+.ph-nav-item.active .ph-nav-dot { background: #E6F1FB; }
+.ph-input { width: 100%; border: 0.5px solid var(--color-border-secondary); border-radius: 8px; padding: 9px 12px; font-size: 13px; background: var(--color-background-secondary); color: var(--color-text-primary); margin-bottom: 8px; outline: none; }
+
+/* Table */
+.tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+.tbl th { text-align: left; padding: 8px 10px; font-weight: 500; font-size: 11px; color: var(--color-text-secondary); border-bottom: 0.5px solid var(--color-border-secondary); }
+.tbl td { padding: 8px 10px; border-bottom: 0.5px solid var(--color-border-tertiary); color: var(--color-text-primary); vertical-align: middle; }
+.tbl tr:last-child td { border-bottom: none; }
+.avatar { width: 26px; height: 26px; border-radius: 50%; background: var(--color-background-info); color: var(--color-text-info); font-size: 10px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; }
+</style>
+
+<div class="app">
+<h2 class="sr-only">Maquettes application Resto-Connect</h2>
+
+<div class="tabs">
+  <div class="tab active" onclick="show('login')">Login</div>
+  <div class="tab" onclick="show('etudiant')">Espace étudiant</div>
+  <div class="tab" onclick="show('reservation')">Réservation</div>
+  <div class="tab" onclick="show('admin')">Dashboard admin</div>
+</div>
+
+<!-- ===== LOGIN ===== -->
+<div id="screen-login" class="screen active">
+<div class="phone-wrap">
+<div class="phone">
+<div class="phone-inner">
+<div class="ph-header" style="padding-bottom:24px;text-align:center">
+  <div style="font-size:22px;font-weight:500;margin-top:10px">Resto-Connect</div>
+  <div class="ph-sub">Restaurant Universitaire</div>
+</div>
+<div class="ph-body">
+  <div class="ph-section" style="margin-top:6px">CONNEXION</div>
+  <input class="ph-input" placeholder="Adresse e-mail académique" type="email" value="n.etudiant@univ-zaghouan.tn"/>
+  <input class="ph-input" placeholder="Mot de passe" type="password" value="••••••••"/>
+  <div class="ph-btn">Se connecter</div>
+  <div style="text-align:center;font-size:12px;color:var(--color-text-secondary);margin-top:12px;cursor:pointer">Mot de passe oublié ?</div>
+  <div style="border-top:0.5px solid var(--color-border-tertiary);margin:16px 0"></div>
+  <div style="text-align:center;font-size:12px;color:var(--color-text-secondary)">Pas encore de compte ?</div>
+  <div style="border:0.5px solid var(--color-border-secondary);border-radius:8px;padding:10px;text-align:center;font-size:13px;color:var(--color-text-primary);margin-top:8px;cursor:pointer">Créer un compte</div>
+</div>
+</div>
+</div>
+<div style="flex:1;min-width:200px;padding-top:8px">
+  <div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:10px">Écran de connexion</div>
+  <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.7">
+    <div style="margin-bottom:6px">· Authentification via e-mail académique</div>
+    <div style="margin-bottom:6px">· Mot de passe sécurisé (bcrypt)</div>
+    <div style="margin-bottom:6px">· Token JWT généré à la connexion</div>
+    <div style="margin-bottom:6px">· Redirection automatique selon le rôle</div>
+    <div style="margin-bottom:6px">· Récupération de mot de passe par e-mail</div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- ===== ETUDIANT ===== -->
+<div id="screen-etudiant" class="screen">
+<div class="phone-wrap">
+<div class="phone">
+<div class="phone-inner">
+<div class="ph-header">
+  <div class="ph-title">Bonjour, Mouhib</div>
+  <div class="ph-sub">Lundi 25 Avril 2026</div>
+  <div class="ph-solde">
+    <div><div style="font-size:11px;opacity:.75">Solde disponible</div><div style="font-size:20px;font-weight:500">12,500 DT</div></div>
+    <div style="background:rgba(255,255,255,.2);border-radius:6px;padding:5px 10px;font-size:12px;cursor:pointer">Recharger</div>
+  </div>
+</div>
+<div class="ph-body">
+  <div class="ph-section">MENU DU JOUR</div>
+  <div class="ph-card">
+    <div><div style="font-size:13px;font-weight:500">Couscous Poulet</div><div style="font-size:11px;color:var(--color-text-secondary)">Déjeuner · 2,800 DT</div></div>
+    <span class="badge badge-green">Dispo</span>
+  </div>
+  <div class="ph-card">
+    <div><div style="font-size:13px;font-weight:500">Salade Niçoise</div><div style="font-size:11px;color:var(--color-text-secondary)">Déjeuner · 1,500 DT</div></div>
+    <span class="badge badge-green">Dispo</span>
+  </div>
+  <div class="ph-card">
+    <div><div style="font-size:13px;font-weight:500">Brik au thon</div><div style="font-size:11px;color:var(--color-text-secondary)">Dîner · 1,200 DT</div></div>
+    <span class="badge badge-orange">Limité</span>
+  </div>
+  <div class="ph-section" style="margin-top:12px">MA PROCHAINE RÉSERVATION</div>
+  <div class="ph-card" style="background:var(--color-background-info);border-color:var(--color-border-info)">
+    <div><div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Couscous Poulet</div><div style="font-size:11px;color:var(--color-text-secondary)">Demain · 12h00</div></div>
+    <div style="font-size:22px;color:#185FA5">▣</div>
+  </div>
+</div>
+<div class="ph-nav">
+  <div class="ph-nav-item active"><div class="ph-nav-dot">⌂</div>Accueil</div>
+  <div class="ph-nav-item"><div class="ph-nav-dot">☰</div>Menus</div>
+  <div class="ph-nav-item"><div class="ph-nav-dot">+</div>Réserver</div>
+  <div class="ph-nav-item"><div class="ph-nav-dot">◎</div>QR Code</div>
+  <div class="ph-nav-item"><div class="ph-nav-dot">○</div>Compte</div>
+</div>
+</div>
+</div>
+<div style="flex:1;min-width:200px;padding-top:8px">
+  <div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:10px">Espace étudiant</div>
+  <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.7">
+    <div style="margin-bottom:6px">· Affichage du solde en temps réel</div>
+    <div style="margin-bottom:6px">· Menu du jour avec statut disponibilité</div>
+    <div style="margin-bottom:6px">· Prochaine réservation avec QR Code</div>
+    <div style="margin-bottom:6px">· Navigation par onglets bas</div>
+    <div style="margin-bottom:6px">· Design responsive mobile-first</div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- ===== RESERVATION ===== -->
+<div id="screen-reservation" class="screen">
+<div class="phone-wrap">
+<div class="phone">
+<div class="phone-inner">
+<div class="ph-header">
+  <div class="ph-title">Réserver un repas</div>
+  <div class="ph-sub">Choisissez votre créneau</div>
+</div>
+<div class="ph-body">
+  <div class="ph-section">DATE</div>
+  <div style="display:flex;gap:6px;margin-bottom:12px">
+    <div style="flex:1;text-align:center;padding:8px;border-radius:8px;border:0.5px solid var(--color-border-secondary);font-size:12px"><div style="font-size:10px;color:var(--color-text-secondary)">MAR</div>26</div>
+    <div style="flex:1;text-align:center;padding:8px;border-radius:8px;background:#185FA5;color:#E6F1FB;font-size:12px"><div style="font-size:10px;opacity:.75">MER</div>27</div>
+    <div style="flex:1;text-align:center;padding:8px;border-radius:8px;border:0.5px solid var(--color-border-secondary);font-size:12px"><div style="font-size:10px;color:var(--color-text-secondary)">JEU</div>28</div>
+    <div style="flex:1;text-align:center;padding:8px;border-radius:8px;border:0.5px solid var(--color-border-secondary);font-size:12px"><div style="font-size:10px;color:var(--color-text-secondary)">VEN</div>29</div>
+  </div>
+  <div class="ph-section">CRÉNEAU</div>
+  <div style="display:flex;gap:8px;margin-bottom:12px">
+    <div style="flex:1;text-align:center;padding:8px;border-radius:8px;background:#185FA5;color:#E6F1FB;font-size:12px">Déjeuner<br><span style="font-size:10px;opacity:.75">12h00-14h00</span></div>
+    <div style="flex:1;text-align:center;padding:8px;border-radius:8px;border:0.5px solid var(--color-border-secondary);font-size:12px;color:var(--color-text-primary)">Dîner<br><span style="font-size:10px;color:var(--color-text-secondary)">19h00-21h00</span></div>
+  </div>
+  <div class="ph-section">PLAT SÉLECTIONNÉ</div>
+  <div class="ph-card" style="border-color:#185FA5">
+    <div><div style="font-size:13px;font-weight:500">Couscous Poulet</div><div style="font-size:11px;color:var(--color-text-secondary)">Déjeuner · 2,800 DT</div></div>
+    <span class="badge badge-blue">Sélectionné</span>
+  </div>
+  <div style="background:var(--color-background-secondary);border-radius:8px;padding:10px 12px;margin-bottom:10px">
+    <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:var(--color-text-secondary)">Solde actuel</span><span>12,500 DT</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:var(--color-text-secondary)">Prix repas</span><span>- 2,800 DT</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:500;border-top:0.5px solid var(--color-border-tertiary);padding-top:6px;margin-top:4px"><span>Solde restant</span><span style="color:var(--color-text-success)">9,700 DT</span></div>
+  </div>
+  <div class="ph-btn">Confirmer la réservation</div>
+</div>
+<div class="ph-nav">
+  <div class="ph-nav-item"><div class="ph-nav-dot">⌂</div>Accueil</div>
+  <div class="ph-nav-item"><div class="ph-nav-dot">☰</div>Menus</div>
+  <div class="ph-nav-item active"><div class="ph-nav-dot">+</div>Réserver</div>
+  <div class="ph-nav-item"><div class="ph-nav-dot">◎</div>QR Code</div>
+  <div class="ph-nav-item"><div class="ph-nav-dot">○</div>Compte</div>
+</div>
+</div>
+</div>
+<div style="flex:1;min-width:200px;padding-top:8px">
+  <div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:10px">Réservation de repas</div>
+  <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.7">
+    <div style="margin-bottom:6px">· Sélection date + créneau (déj/dîner)</div>
+    <div style="margin-bottom:6px">· Limite de réservation : J-1 avant 22h</div>
+    <div style="margin-bottom:6px">· Résumé financier avant confirmation</div>
+    <div style="margin-bottom:6px">· QR Code généré automatiquement</div>
+    <div style="margin-bottom:6px">· Annulation possible avant heure limite</div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- ===== ADMIN ===== -->
+<div id="screen-admin" class="screen">
+<div class="desktop">
+<div class="desktop-bar">
+  <div class="dot" style="background:#E24B4A"></div>
+  <div class="dot" style="background:#EF9F27"></div>
+  <div class="dot" style="background:#639922"></div>
+  <div style="flex:1;text-align:center;font-size:11px;color:var(--color-text-secondary)">Resto-Connect · Administration</div>
+</div>
+<div class="desktop-layout">
+  <div class="sidebar">
+    <div class="nav-logo">Resto-Connect</div>
+    <div class="nav-item active">📊 Tableau de bord</div>
+    <div class="nav-item">👤 Étudiants</div>
+    <div class="nav-item">🍽 Menus</div>
+    <div class="nav-item">📅 Réservations</div>
+    <div class="nav-item">💳 Finances</div>
+    <div class="nav-item">📷 Scanner QR</div>
+    <div class="nav-item" style="margin-top:auto">⚙ Paramètres</div>
+  </div>
+  <div class="main">
+    <div style="font-size:14px;font-weight:500;margin-bottom:14px;color:var(--color-text-primary)">Tableau de bord · Lundi 25 Avril 2026</div>
+    <div class="grid4">
+      <div class="metric"><div class="metric-val" style="color:#185FA5">1,247</div><div class="metric-lbl">Étudiants inscrits</div></div>
+      <div class="metric"><div class="metric-val" style="color:#0F6E56">342</div><div class="metric-lbl">Réservations aujourd'hui</div></div>
+      <div class="metric"><div class="metric-val" style="color:#BA7517">287</div><div class="metric-lbl">Repas servis</div></div>
+      <div class="metric"><div class="metric-val" style="color:#A32D2D">55</div><div class="metric-lbl">Restants à valider</div></div>
+    </div>
+    <div class="grid2">
+      <div class="card" style="flex:1">
+        <div style="font-size:12px;font-weight:500;margin-bottom:10px;color:var(--color-text-primary)">Dernières réservations</div>
+        <table class="tbl">
+          <tr><th>Étudiant</th><th>Plat</th><th>Heure</th><th>Statut</th></tr>
+          <tr><td><div style="display:flex;align-items:center;gap:6px"><div class="avatar">MB</div>M. Benzina</div></td><td>Couscous</td><td>12:10</td><td><span class="badge badge-green">Validé</span></td></tr>
+          <tr><td><div style="display:flex;align-items:center;gap:6px"><div class="avatar">DH</div>D. Bouzid</div></td><td>Salade</td><td>12:15</td><td><span class="badge badge-green">Validé</span></td></tr>
+          <tr><td><div style="display:flex;align-items:center;gap:6px"><div class="avatar">MA</div>M. Abdelbaki</div></td><td>Brik thon</td><td>12:22</td><td><span class="badge badge-orange">En attente</span></td></tr>
+          <tr><td><div style="display:flex;align-items:center;gap:6px"><div class="avatar">SH</div>S. Hannechi</div></td><td>Couscous</td><td>12:30</td><td><span class="badge badge-red">Solde insuff.</span></td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-size:12px;font-weight:500;margin-bottom:10px;color:var(--color-text-primary)">Fréquentation de la semaine</div>
+      <div style="display:flex;align-items:flex-end;gap:8px;height:60px">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;flex:1"><div style="background:#185FA5;border-radius:3px 3px 0 0;width:100%;height:45px"></div><div style="font-size:10px;color:var(--color-text-secondary)">Lun</div></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;flex:1"><div style="background:#185FA5;border-radius:3px 3px 0 0;width:100%;height:55px"></div><div style="font-size:10px;color:var(--color-text-secondary)">Mar</div></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;flex:1"><div style="background:#185FA5;border-radius:3px 3px 0 0;width:100%;height:40px"></div><div style="font-size:10px;color:var(--color-text-secondary)">Mer</div></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;flex:1"><div style="background:#185FA5;border-radius:3px 3px 0 0;width:100%;height:50px"></div><div style="font-size:10px;color:var(--color-text-secondary)">Jeu</div></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:3px;flex:1"><div style="background:var(--color-border-secondary);border-radius:3px 3px 0 0;width:100%;height:30px"></div><div style="font-size:10px;color:var(--color-text-secondary)">Ven</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+
+</div>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
